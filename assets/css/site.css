@@ -277,8 +277,8 @@ a.card--primary:focus-visible { outline-color: #fff; }
   gap: 16px;
   margin-top: 20px;
   font-size: 13px;
-  color: rgb(255 255 255 / 0.82);
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  color: rgb(255 255 255 / 0.96);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 12px rgb(0 0 0 / 0.6);
 }
 .location { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.02em; }
 .location svg { color: var(--gold); }
@@ -335,8 +335,8 @@ a.card--primary:focus-visible { outline-color: #fff; }
 }
 
 @media (orientation: portrait) and (min-width: 600px) {
-  .title { font-size: min(7vh, 13vw); }
-  .tagline { font-size: min(2.6vh, 5vw); }
+  .title { font-size: min(9.6vh, 16vw); }
+  .tagline { font-size: min(3.5vh, 6vw); }
 }
 
 @media (orientation: portrait) and (max-width: 480px) {
