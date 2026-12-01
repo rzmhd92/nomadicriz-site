@@ -32,6 +32,7 @@
 :root {
   --ink: #0b0d14;
   --shade: 6 8 16;
+  --warm: 38 20 12;
   --gold: #f2c27b;
   --cream: #f7e2bf;
   --text: #fff;
@@ -101,20 +102,35 @@ ul { padding: 0; list-style: none; }
   transform-origin: 38% 70%;
   animation: drift 22s var(--ease) both;
 }
-/* Shading: right column over sky/bay, soft top and bottom, light vignette */
+/* Shading (landscape). ::before = warm, lighter shade so the sunset sky keeps its colour,
+   plus soft top/bottom and vignette. ::after = the cool dark column shade, faded out towards
+   the top so it only sits fully behind the tagline and cards. */
+.bg::before,
 .bg::after {
   content: "";
   position: absolute;
   inset: 0;
+}
+.bg::before {
+  background:
+    linear-gradient(to left,
+      rgb(var(--warm) / 0.5) 0%,
+      rgb(var(--warm) / 0.42) 26%,
+      rgb(var(--warm) / 0.27) 44%,
+      rgb(var(--warm) / 0) 62%),
+    linear-gradient(to bottom, rgb(var(--warm) / 0.22) 0%, rgb(var(--warm) / 0) 24%),
+    linear-gradient(to top, rgb(var(--shade) / 0.55) 0%, rgb(var(--shade) / 0) 18%),
+    radial-gradient(130% 110% at 35% 55%, transparent 55%, rgb(var(--shade) / 0.35) 100%);
+}
+.bg::after {
   background:
     linear-gradient(to left,
       rgb(var(--shade) / 0.82) 0%,
       rgb(var(--shade) / 0.66) 26%,
       rgb(var(--shade) / 0.28) 44%,
-      rgb(var(--shade) / 0) 60%),
-    linear-gradient(to bottom, rgb(var(--shade) / 0.38) 0%, rgb(var(--shade) / 0) 26%),
-    linear-gradient(to top, rgb(var(--shade) / 0.55) 0%, rgb(var(--shade) / 0) 18%),
-    radial-gradient(130% 110% at 35% 55%, transparent 55%, rgb(var(--shade) / 0.35) 100%);
+      rgb(var(--shade) / 0) 60%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 12%, #000 48%);
+  mask-image: linear-gradient(to bottom, transparent 12%, #000 48%);
 }
 
 /* ---------- Title + tagline ---------- */
@@ -131,6 +147,22 @@ ul { padding: 0; list-style: none; }
   text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
 }
 .title span { display: block; }
+@media (orientation: landscape) {
+  .title { position: relative; isolation: isolate; }
+  /* soft dark glow behind RIZ: painted under the gradient text */
+  .title::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -0.4em;
+    bottom: -0.3em;
+    width: 2.05em;
+    height: 1.55em;
+    background: radial-gradient(closest-side, rgb(14 8 5 / 0.62), rgb(14 8 5 / 0.5) 50%, rgb(14 8 5 / 0));
+    pointer-events: none;
+  }
+  .title__accent { filter: drop-shadow(0 1px 1.5px rgb(10 6 4 / 0.55)); }
+}
 .title__accent {
   color: var(--gold);
   background: linear-gradient(100deg, #ffd99c 0%, #f2b866 55%, #e98f4e 100%);
@@ -274,7 +306,10 @@ a.card--primary:focus-visible { outline-color: #fff; }
       max(18px, env(safe-area-inset-left));
   }
   .bg img { object-position: 50% 40%; transform-origin: 50% 40%; }
+  .bg::before { display: none; }
   .bg::after {
+    -webkit-mask-image: none;
+    mask-image: none;
     background:
       linear-gradient(to bottom,
         rgb(var(--shade) / 0.8) 0%,
@@ -297,6 +332,11 @@ a.card--primary:focus-visible { outline-color: #fff; }
   }
   .footer { justify-content: center; margin-top: 14px; font-size: 12.5px; }
   .location { display: none; }
+}
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .title { font-size: min(7vh, 13vw); }
+  .tagline { font-size: min(2.6vh, 5vw); }
 }
 
 @media (orientation: portrait) and (max-width: 480px) {
