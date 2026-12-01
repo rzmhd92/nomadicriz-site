@@ -182,6 +182,8 @@ ul { padding: 0; list-style: none; }
   text-shadow: 0 1px 16px rgb(0 0 0 / 0.5);
 }
 
+.tagline span { white-space: nowrap; } /* only ever breaks after "deeper." */
+
 /* ---------- Link cards ---------- */
 
 .links { grid-area: links; margin-top: clamp(20px, 4.4vh, 44px); }
