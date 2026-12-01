@@ -1,3 +1,5 @@
 source/
 .DS_Store
 node_modules/
+.vercel
+.env*
