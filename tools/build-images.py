@@ -1,5 +1,7 @@
 """Regenerate web images from source/DSCF7154.JPG (not deployed).
-Usage: python3 tools/build-images.py [--og-only]   (needs Pillow; fontTools+brotli for the social image text)
+Usage: python3 tools/build-images.py [--og-only | --logo-only]   (needs Pillow; fontTools+brotli for the social image text)
+  --og-only    only the social preview image
+  --logo-only  only the Sparkdrop logo tiles (from source/sparkdrop-icon.png)
 All outputs are saved without EXIF/GPS/ICC metadata."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -10,6 +12,19 @@ SRC = ROOT / "source" / "DSCF7154.JPG"
 OUT = ROOT / "assets" / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 
+OG_ONLY = "--og-only" in sys.argv
+LOGO_ONLY = "--logo-only" in sys.argv
+
+# Sparkdrop logo tile for the card icon box (42 CSS px at its largest) at 1x/2x/3x
+if not OG_ONLY:
+    logo = Image.open(ROOT / "source" / "sparkdrop-icon.png").convert("RGB")
+    for px in (42, 84, 126):
+        im = logo.resize((px, px), Image.LANCZOS); im.info = {}
+        im.save(OUT / f"sparkdrop-icon-{px}.png", "PNG", optimize=True)
+        im.save(OUT / f"sparkdrop-icon-{px}.webp", "WEBP", lossless=True, method=6)
+if LOGO_ONLY:
+    print("done (logo only)"); sys.exit(0)
+
 src = Image.open(SRC).convert("RGB")  # convert drops EXIF; we never pass exif= on save
 W, H = src.size  # 6240 x 3512
 
@@ -17,8 +32,6 @@ def save(img, name, jq=80, wq=74):
     img = img.copy(); img.info = {}
     img.save(OUT / f"{name}.jpg", "JPEG", quality=jq, optimize=True, progressive=True)
     img.save(OUT / f"{name}.webp", "WEBP", quality=wq, method=6)
-
-OG_ONLY = "--og-only" in sys.argv
 
 # Landscape set
 for w in (() if OG_ONLY else (1000, 1600, 2400)):
